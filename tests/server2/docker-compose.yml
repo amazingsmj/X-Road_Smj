@@ -1,0 +1,50 @@
+version: '3.7'
+
+services:
+  cs2:
+    image: niis/xroad-central-server:jammy-7.4.2
+    container_name: cs2
+    environment:
+      XROAD_TOKEN_PIN: 123456xrd!
+    ports:
+      - 5000:4000 # cs2
+      - 9888:8888 # testCA, OCSP
+      - 9899:8899 # tsp
+    volumes:
+      - cs2-db-volume:/var/lib/postgresql/14/main
+      - cs2-conf-volume:/etc/xroad
+    networks:
+      - xroad-net2
+
+  ss2:
+    image: niis/xroad-security-server-sidecar:7.4.2
+    container_name: ss2
+    environment:
+      XROAD_TOKEN_PIN: 123456xrd!
+      XROAD_ADMIN_USER: xrd
+      XROAD_ADMIN_PASSWORD: secret
+      XROAD_LOG_LEVEL: INFO
+    ports:
+      - 2000:4000
+      - 2080:8080
+      - 2443:8443
+    volumes:
+      - ss2-db-volume:/var/lib/postgresql/12/main
+      - ss2-conf-volume:/etc/xroad
+      - ss2-archive-volume:/var/lib/xroad
+    networks:
+      - xroad-net2
+    depends_on:
+      - cs2
+
+volumes:
+  cs2-db-volume:
+  cs2-conf-volume:
+  ss2-db-volume:
+  ss2-conf-volume:
+  ss2-archive-volume:
+
+
+networks:
+  xroad-net2:
+    driver: bridge

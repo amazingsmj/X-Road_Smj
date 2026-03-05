@@ -1,0 +1,74 @@
+version: '3.7'
+
+services:
+  cs1:
+    image: niis/xroad-central-server:jammy-7.4.2
+    container_name: cs1
+    environment:
+      XROAD_TOKEN_PIN: 123456xrd!
+    ports:
+      - 4000:4000 # cs1
+      - 8888:8888 # testCA, OCSP
+      - 8899:8899 # tsp
+    volumes:
+      - cs1-db-volume:/var/lib/postgresql/14/main
+      - cs1-conf-volume:/etc/xroad
+    networks:
+      - xroad-net1
+
+  ss1:
+    image: niis/xroad-security-server-sidecar:7.4.2
+    container_name: ss1
+    environment:
+      XROAD_TOKEN_PIN: 123456xrd!
+      XROAD_ADMIN_USER: xrd
+      XROAD_ADMIN_PASSWORD: secret
+      XROAD_LOG_LEVEL: INFO
+    ports:
+      - 1000:4000
+      - 1080:8080
+      - 1443:8443
+    volumes:
+      - ss1-db-volume:/var/lib/postgresql/12/main
+      - ss1-conf-volume:/etc/xroad
+      - ss1-archive-volume:/var/lib/xroad
+    networks:
+      - xroad-net1
+    depends_on:
+      - cs1
+
+  ss3:
+    image: niis/xroad-security-server-sidecar:7.4.2
+    container_name: ss3
+    environment:
+      XROAD_TOKEN_PIN: 123456xrd!
+      XROAD_ADMIN_USER: xrd
+      XROAD_ADMIN_PASSWORD: secret
+      XROAD_LOG_LEVEL: INFO
+    ports:
+      - 3000:4000
+      - 3080:8080
+      - 3443:8443
+    volumes:
+      - ss3-db-volume:/var/lib/postgresql/12/main
+      - ss3-conf-volume:/etc/xroad
+      - ss3-archive-volume:/var/lib/xroad
+    networks:
+      - xroad-net1
+    depends_on:
+      - cs1
+
+volumes:
+  cs1-db-volume:
+  cs1-conf-volume:
+  ss1-db-volume:
+  ss1-conf-volume:
+  ss1-archive-volume:
+  ss3-db-volume:
+  ss3-conf-volume:
+  ss3-archive-volume:
+
+
+networks:
+  xroad-net1:
+    driver: bridge
